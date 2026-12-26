@@ -1,0 +1,525 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CA21C8BBB2BAF8CD0BBD62D5 /* CarLyricsAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937259A71FAC1F20E9DD0B38 /* CarLyricsAttributes.swift */; };
+		93DC328600F92E8B0D02C9CB /* SharedSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF038CA59AF9709F7A3F532 /* SharedSnapshotStore.swift */; };
+		B1554DE1BD927CBD78AC9D5F /* CarLyricsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F4FD6A199AC1472CD47B2D2 /* CarLyricsApp.swift */; };
+		B27BFE01A05EDDAA415A2630 /* TrackInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE342C3451A0188B70322408 /* TrackInfo.swift */; };
+		FCB89A1C3721F83C256D4A99 /* LyricModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E8E2EE50CB8B6331E4F8021 /* LyricModels.swift */; };
+		E8E3E472EE782C757CC4CEA1 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC9BCE54A5FA89B0BEB3E7B6 /* KeychainHelper.swift */; };
+		FF5AB098F6F5F2B6A9D890A4 /* SpotifyAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26C98783DABFBE07886822C /* SpotifyAuthManager.swift */; };
+		EC01E1B07FAA5FF796D45447 /* SpotifyPlayerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8757B7CC7CBDB27A1DBDFFE /* SpotifyPlayerClient.swift */; };
+		28E7813A88C64977B344DCF0 /* LocalLyricsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944F62737170ECCAA3C33E50 /* LocalLyricsStore.swift */; };
+		8D73423B966F79F81084B2D6 /* LyricsResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B1D2AED7B893D5D370652E /* LyricsResolver.swift */; };
+		B495C558D23DC65D616BFCC2 /* SilentAudioKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C74B84E14F3BC9A4263BF6E /* SilentAudioKeeper.swift */; };
+		340E9D672DBA45C1A10C00C9 /* LiveActivityCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FCCE85379E00EEBE0449A59 /* LiveActivityCoordinator.swift */; };
+		353C7E668A8E020BE2B38BD7 /* CarLyricsIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CB5B72B61DA91C92770952 /* CarLyricsIntents.swift */; };
+		B9B80E9D42714DEC69F067ED /* WiFiMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D992BC1E1E2F4C5646E01D7 /* WiFiMonitor.swift */; };
+		596EE7A7C5C0E22AE4BDDD98 /* PlaybackSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52DC137B920737B0DD4118E /* PlaybackSyncEngine.swift */; };
+		B07E7C5EE35E599459E426FF /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C640D43FF7F353E23255162 /* ContentView.swift */; };
+		9BF987FFB2F5EE9D522FE340 /* LyricsFullListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5899ACA945A28EF60333D1 /* LyricsFullListView.swift */; };
+		496D971B3BEEA7CBAC8749B8 /* CustomLyricsEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F5B2ECDEC0D8CCDCA8A700 /* CustomLyricsEditorView.swift */; };
+		07A507F1C34B9C4C94E5EABF /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3751EDCE4F1DA5FC3F77757E /* SettingsView.swift */; };
+		81C2D476EAC71ED50FE5626D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 56DE99E9F0EEDC05B237E38D /* Assets.xcassets */; };
+		00602932530A579B7D247E9A /* CarLyricsAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 937259A71FAC1F20E9DD0B38 /* CarLyricsAttributes.swift */; };
+		DA3B2600811D36B27669AC91 /* SharedSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF038CA59AF9709F7A3F532 /* SharedSnapshotStore.swift */; };
+		F61AD0CF1D65687BA808DE12 /* CarLyricsWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 877B01DEFD99398508B321C4 /* CarLyricsWidgetBundle.swift */; };
+		DC1372B473BA892D520D51AA /* CarLyricsLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 106A93A627255324DF505DCC /* CarLyricsLiveActivity.swift */; };
+		FB13F3B6420939328ACECA45 /* CarLyricsDashboardWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B553CD1BA5DD20615BDD0 /* CarLyricsDashboardWidget.swift */; };
+		FAE17A2719DEBE1443654BE3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41EF43BB092667A9D5BE42E5 /* Assets.xcassets */; };
+		9CC40C36B21244B1A5C7BC66 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 45A571D12A8B13B122EDAAC3 /* WidgetKit.framework */; };
+		CC7A4BFCCD2056D509DFDA08 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 553261B5DA2A5974883BCD58 /* SwiftUI.framework */; };
+		7D52FB8599A3C37A789444B4 /* CarLyricsWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 60E427AB396B02DA1CC83BA6 /* CarLyricsWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		8FBAA4C9A4E4AD9F07A54227 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 39DDFFEC6E8C5307E9D20222 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B9CABD91CCEAD9FCD88B2EC;
+			remoteInfo = CarLyricsWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		199C2D8D5AF51F28DFE89B22 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7D52FB8599A3C37A789444B4 /* CarLyricsWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		630048E8B76149875DED7C2D /* CarLyrics.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CarLyrics.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		60E427AB396B02DA1CC83BA6 /* CarLyricsWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CarLyricsWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		45A571D12A8B13B122EDAAC3 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		553261B5DA2A5974883BCD58 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		56DE99E9F0EEDC05B237E38D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "CarLyrics/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		4F4FD6A199AC1472CD47B2D2 /* CarLyricsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarLyricsApp.swift"; path = "CarLyrics/CarLyricsApp.swift"; sourceTree = SOURCE_ROOT; };
+		D52DC137B920737B0DD4118E /* PlaybackSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PlaybackSyncEngine.swift"; path = "CarLyrics/Engine/PlaybackSyncEngine.swift"; sourceTree = SOURCE_ROOT; };
+		0D6D442CCAAC80CBD3F160EF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "CarLyrics/Info.plist"; sourceTree = SOURCE_ROOT; };
+		0E8E2EE50CB8B6331E4F8021 /* LyricModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LyricModels.swift"; path = "CarLyrics/Models/LyricModels.swift"; sourceTree = SOURCE_ROOT; };
+		AE342C3451A0188B70322408 /* TrackInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TrackInfo.swift"; path = "CarLyrics/Models/TrackInfo.swift"; sourceTree = SOURCE_ROOT; };
+		A9CB5B72B61DA91C92770952 /* CarLyricsIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarLyricsIntents.swift"; path = "CarLyrics/Services/CarLyricsIntents.swift"; sourceTree = SOURCE_ROOT; };
+		AC9BCE54A5FA89B0BEB3E7B6 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KeychainHelper.swift"; path = "CarLyrics/Services/KeychainHelper.swift"; sourceTree = SOURCE_ROOT; };
+		3FCCE85379E00EEBE0449A59 /* LiveActivityCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LiveActivityCoordinator.swift"; path = "CarLyrics/Services/LiveActivityCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		944F62737170ECCAA3C33E50 /* LocalLyricsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocalLyricsStore.swift"; path = "CarLyrics/Services/LocalLyricsStore.swift"; sourceTree = SOURCE_ROOT; };
+		41B1D2AED7B893D5D370652E /* LyricsResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LyricsResolver.swift"; path = "CarLyrics/Services/LyricsResolver.swift"; sourceTree = SOURCE_ROOT; };
+		6C74B84E14F3BC9A4263BF6E /* SilentAudioKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SilentAudioKeeper.swift"; path = "CarLyrics/Services/SilentAudioKeeper.swift"; sourceTree = SOURCE_ROOT; };
+		D26C98783DABFBE07886822C /* SpotifyAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpotifyAuthManager.swift"; path = "CarLyrics/Services/SpotifyAuthManager.swift"; sourceTree = SOURCE_ROOT; };
+		D8757B7CC7CBDB27A1DBDFFE /* SpotifyPlayerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpotifyPlayerClient.swift"; path = "CarLyrics/Services/SpotifyPlayerClient.swift"; sourceTree = SOURCE_ROOT; };
+		3D992BC1E1E2F4C5646E01D7 /* WiFiMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WiFiMonitor.swift"; path = "CarLyrics/Services/WiFiMonitor.swift"; sourceTree = SOURCE_ROOT; };
+		4C640D43FF7F353E23255162 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContentView.swift"; path = "CarLyrics/Views/ContentView.swift"; sourceTree = SOURCE_ROOT; };
+		A7F5B2ECDEC0D8CCDCA8A700 /* CustomLyricsEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CustomLyricsEditorView.swift"; path = "CarLyrics/Views/CustomLyricsEditorView.swift"; sourceTree = SOURCE_ROOT; };
+		BF5899ACA945A28EF60333D1 /* LyricsFullListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LyricsFullListView.swift"; path = "CarLyrics/Views/LyricsFullListView.swift"; sourceTree = SOURCE_ROOT; };
+		3751EDCE4F1DA5FC3F77757E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "CarLyrics/Views/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		41EF43BB092667A9D5BE42E5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "CarLyricsWidgets/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		7C5B553CD1BA5DD20615BDD0 /* CarLyricsDashboardWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarLyricsDashboardWidget.swift"; path = "CarLyricsWidgets/CarLyricsDashboardWidget.swift"; sourceTree = SOURCE_ROOT; };
+		106A93A627255324DF505DCC /* CarLyricsLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarLyricsLiveActivity.swift"; path = "CarLyricsWidgets/CarLyricsLiveActivity.swift"; sourceTree = SOURCE_ROOT; };
+		877B01DEFD99398508B321C4 /* CarLyricsWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarLyricsWidgetBundle.swift"; path = "CarLyricsWidgets/CarLyricsWidgetBundle.swift"; sourceTree = SOURCE_ROOT; };
+		B505D32DFF59E8BCB107A0AD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "CarLyricsWidgets/Info.plist"; sourceTree = SOURCE_ROOT; };
+		937259A71FAC1F20E9DD0B38 /* CarLyricsAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CarLyricsAttributes.swift"; path = "Shared/CarLyricsAttributes.swift"; sourceTree = SOURCE_ROOT; };
+		AEF038CA59AF9709F7A3F532 /* SharedSnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SharedSnapshotStore.swift"; path = "Shared/SharedSnapshotStore.swift"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F001BC2AF9EB5498B3360756 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C86C06E737A2123D76E2FABB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9CC40C36B21244B1A5C7BC66 /* WidgetKit.framework in Frameworks */,
+				CC7A4BFCCD2056D509DFDA08 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		ADCF10F76EBF2A74473E9DC4 = {
+			isa = PBXGroup;
+			children = (
+				44C7E229889FE9D1BB841A79 /* Shared */,
+				8A6614AC10D7AC7FD89313C6 /* CarLyrics */,
+				02653B23F69B0CB06C40CC67 /* CarLyricsWidgets */,
+				2D17C89EB2C5B87E8B0EC3B6 /* Frameworks */,
+				5151B46607EBC8890D8DFCC2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		44C7E229889FE9D1BB841A79 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				937259A71FAC1F20E9DD0B38 /* CarLyricsAttributes.swift */,
+				AEF038CA59AF9709F7A3F532 /* SharedSnapshotStore.swift */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		8A6614AC10D7AC7FD89313C6 /* CarLyrics */ = {
+			isa = PBXGroup;
+			children = (
+				4F4FD6A199AC1472CD47B2D2 /* CarLyricsApp.swift */,
+				BF657CFE8769AAE6C0570C29 /* Models */,
+				6EE67047A4B2648DDBB08231 /* Services */,
+				E917FBBF853F9047D8F63A33 /* Engine */,
+				58492F208780FA5EF3807E8F /* Views */,
+				56DE99E9F0EEDC05B237E38D /* Assets.xcassets */,
+				0D6D442CCAAC80CBD3F160EF /* Info.plist */,
+			);
+			name = CarLyrics;
+			sourceTree = "<group>";
+		};
+		BF657CFE8769AAE6C0570C29 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AE342C3451A0188B70322408 /* TrackInfo.swift */,
+				0E8E2EE50CB8B6331E4F8021 /* LyricModels.swift */,
+			);
+			name = Models;
+			sourceTree = "<group>";
+		};
+		6EE67047A4B2648DDBB08231 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				AC9BCE54A5FA89B0BEB3E7B6 /* KeychainHelper.swift */,
+				D26C98783DABFBE07886822C /* SpotifyAuthManager.swift */,
+				D8757B7CC7CBDB27A1DBDFFE /* SpotifyPlayerClient.swift */,
+				944F62737170ECCAA3C33E50 /* LocalLyricsStore.swift */,
+				41B1D2AED7B893D5D370652E /* LyricsResolver.swift */,
+				6C74B84E14F3BC9A4263BF6E /* SilentAudioKeeper.swift */,
+				3FCCE85379E00EEBE0449A59 /* LiveActivityCoordinator.swift */,
+				A9CB5B72B61DA91C92770952 /* CarLyricsIntents.swift */,
+				3D992BC1E1E2F4C5646E01D7 /* WiFiMonitor.swift */,
+			);
+			name = Services;
+			sourceTree = "<group>";
+		};
+		E917FBBF853F9047D8F63A33 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				D52DC137B920737B0DD4118E /* PlaybackSyncEngine.swift */,
+			);
+			name = Engine;
+			sourceTree = "<group>";
+		};
+		58492F208780FA5EF3807E8F /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				4C640D43FF7F353E23255162 /* ContentView.swift */,
+				BF5899ACA945A28EF60333D1 /* LyricsFullListView.swift */,
+				A7F5B2ECDEC0D8CCDCA8A700 /* CustomLyricsEditorView.swift */,
+				3751EDCE4F1DA5FC3F77757E /* SettingsView.swift */,
+			);
+			name = Views;
+			sourceTree = "<group>";
+		};
+		02653B23F69B0CB06C40CC67 /* CarLyricsWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				877B01DEFD99398508B321C4 /* CarLyricsWidgetBundle.swift */,
+				106A93A627255324DF505DCC /* CarLyricsLiveActivity.swift */,
+				7C5B553CD1BA5DD20615BDD0 /* CarLyricsDashboardWidget.swift */,
+				41EF43BB092667A9D5BE42E5 /* Assets.xcassets */,
+				B505D32DFF59E8BCB107A0AD /* Info.plist */,
+			);
+			name = CarLyricsWidgets;
+			sourceTree = "<group>";
+		};
+		2D17C89EB2C5B87E8B0EC3B6 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				45A571D12A8B13B122EDAAC3 /* WidgetKit.framework */,
+				553261B5DA2A5974883BCD58 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		5151B46607EBC8890D8DFCC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				630048E8B76149875DED7C2D /* CarLyrics.app */,
+				60E427AB396B02DA1CC83BA6 /* CarLyricsWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		58A31378B86CF74AFFA974BE /* CarLyrics */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "CarLyrics" */;
+			buildPhases = (
+				8682261519D15BD64A9E5D31 /* Sources */,
+				F001BC2AF9EB5498B3360756 /* Frameworks */,
+				E28FAD8F60ECDED9B4AD087A /* Resources */,
+				199C2D8D5AF51F28DFE89B22 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0701BFC49186E3D9457EDEAD /* PBXTargetDependency */,
+			);
+			name = CarLyrics;
+			productName = CarLyrics;
+			productReference = 630048E8B76149875DED7C2D /* CarLyrics.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4B9CABD91CCEAD9FCD88B2EC /* CarLyricsWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3830FEBA1CBED008B7D01379 /* Build configuration list for PBXNativeTarget "CarLyricsWidgets" */;
+			buildPhases = (
+				85B53C7A615CCE39E04693F3 /* Sources */,
+				C86C06E737A2123D76E2FABB /* Frameworks */,
+				A0AD9CEC41780F670929E69C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CarLyricsWidgets;
+			productName = CarLyricsWidgets;
+			productReference = 60E427AB396B02DA1CC83BA6 /* CarLyricsWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		39DDFFEC6E8C5307E9D20222 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					58A31378B86CF74AFFA974BE = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					4B9CABD91CCEAD9FCD88B2EC = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "CarLyrics" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = ADCF10F76EBF2A74473E9DC4;
+			productRefGroup = 5151B46607EBC8890D8DFCC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				58A31378B86CF74AFFA974BE /* CarLyrics */,
+				4B9CABD91CCEAD9FCD88B2EC /* CarLyricsWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E28FAD8F60ECDED9B4AD087A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				81C2D476EAC71ED50FE5626D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0AD9CEC41780F670929E69C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FAE17A2719DEBE1443654BE3 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8682261519D15BD64A9E5D31 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CA21C8BBB2BAF8CD0BBD62D5 /* CarLyricsAttributes.swift in Sources */,
+				93DC328600F92E8B0D02C9CB /* SharedSnapshotStore.swift in Sources */,
+				B1554DE1BD927CBD78AC9D5F /* CarLyricsApp.swift in Sources */,
+				B27BFE01A05EDDAA415A2630 /* TrackInfo.swift in Sources */,
+				FCB89A1C3721F83C256D4A99 /* LyricModels.swift in Sources */,
+				E8E3E472EE782C757CC4CEA1 /* KeychainHelper.swift in Sources */,
+				FF5AB098F6F5F2B6A9D890A4 /* SpotifyAuthManager.swift in Sources */,
+				EC01E1B07FAA5FF796D45447 /* SpotifyPlayerClient.swift in Sources */,
+				28E7813A88C64977B344DCF0 /* LocalLyricsStore.swift in Sources */,
+				8D73423B966F79F81084B2D6 /* LyricsResolver.swift in Sources */,
+				B495C558D23DC65D616BFCC2 /* SilentAudioKeeper.swift in Sources */,
+				340E9D672DBA45C1A10C00C9 /* LiveActivityCoordinator.swift in Sources */,
+				353C7E668A8E020BE2B38BD7 /* CarLyricsIntents.swift in Sources */,
+				B9B80E9D42714DEC69F067ED /* WiFiMonitor.swift in Sources */,
+				596EE7A7C5C0E22AE4BDDD98 /* PlaybackSyncEngine.swift in Sources */,
+				B07E7C5EE35E599459E426FF /* ContentView.swift in Sources */,
+				9BF987FFB2F5EE9D522FE340 /* LyricsFullListView.swift in Sources */,
+				496D971B3BEEA7CBAC8749B8 /* CustomLyricsEditorView.swift in Sources */,
+				07A507F1C34B9C4C94E5EABF /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85B53C7A615CCE39E04693F3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00602932530A579B7D247E9A /* CarLyricsAttributes.swift in Sources */,
+				DA3B2600811D36B27669AC91 /* SharedSnapshotStore.swift in Sources */,
+				F61AD0CF1D65687BA808DE12 /* CarLyricsWidgetBundle.swift in Sources */,
+				DC1372B473BA892D520D51AA /* CarLyricsLiveActivity.swift in Sources */,
+				FB13F3B6420939328ACECA45 /* CarLyricsDashboardWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0701BFC49186E3D9457EDEAD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B9CABD91CCEAD9FCD88B2EC /* CarLyricsWidgets */;
+			targetProxy = 8FBAA4C9A4E4AD9F07A54227 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		855D4B0C75ECD556474FD8F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4E74312DBBD620AE1CB5D771 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		967DE5DAE8F9C3546488D3FD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 78TCSWC967;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarLyrics/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.leohsuith.carlyrics";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		70A5F3AAC43D0790B57ED51A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 78TCSWC967;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarLyrics/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.leohsuith.carlyrics";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+		28D84A730E4B4D8D7388922C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 78TCSWC967;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarLyricsWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.leohsuith.carlyrics.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		9751983A8C4272365709CF59 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 78TCSWC967;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CarLyricsWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.leohsuith.carlyrics.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "CarLyrics" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				855D4B0C75ECD556474FD8F5 /* Debug */,
+				4E74312DBBD620AE1CB5D771 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "CarLyrics" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				967DE5DAE8F9C3546488D3FD /* Debug */,
+				70A5F3AAC43D0790B57ED51A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3830FEBA1CBED008B7D01379 /* Build configuration list for PBXNativeTarget "CarLyricsWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				28D84A730E4B4D8D7388922C /* Debug */,
+				9751983A8C4272365709CF59 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 39DDFFEC6E8C5307E9D20222 /* Project object */;
+}
