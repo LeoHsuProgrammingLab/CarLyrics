@@ -18,6 +18,7 @@
 		28E7813A88C64977B344DCF0 /* LocalLyricsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944F62737170ECCAA3C33E50 /* LocalLyricsStore.swift */; };
 		8D73423B966F79F81084B2D6 /* LyricsResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41B1D2AED7B893D5D370652E /* LyricsResolver.swift */; };
 		B495C558D23DC65D616BFCC2 /* SilentAudioKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C74B84E14F3BC9A4263BF6E /* SilentAudioKeeper.swift */; };
+		C1A2B3D4E5F60718293A4B5C /* BackgroundLocationKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5C /* BackgroundLocationKeeper.swift */; };
 		340E9D672DBA45C1A10C00C9 /* LiveActivityCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FCCE85379E00EEBE0449A59 /* LiveActivityCoordinator.swift */; };
 		353C7E668A8E020BE2B38BD7 /* CarLyricsIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9CB5B72B61DA91C92770952 /* CarLyricsIntents.swift */; };
 		B9B80E9D42714DEC69F067ED /* WiFiMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D992BC1E1E2F4C5646E01D7 /* WiFiMonitor.swift */; };
@@ -79,6 +80,7 @@
 		944F62737170ECCAA3C33E50 /* LocalLyricsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocalLyricsStore.swift"; path = "CarLyrics/Services/LocalLyricsStore.swift"; sourceTree = SOURCE_ROOT; };
 		41B1D2AED7B893D5D370652E /* LyricsResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LyricsResolver.swift"; path = "CarLyrics/Services/LyricsResolver.swift"; sourceTree = SOURCE_ROOT; };
 		6C74B84E14F3BC9A4263BF6E /* SilentAudioKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SilentAudioKeeper.swift"; path = "CarLyrics/Services/SilentAudioKeeper.swift"; sourceTree = SOURCE_ROOT; };
+		D1E2F3A4B5C60718293A4B5C /* BackgroundLocationKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BackgroundLocationKeeper.swift"; path = "CarLyrics/Services/BackgroundLocationKeeper.swift"; sourceTree = SOURCE_ROOT; };
 		D26C98783DABFBE07886822C /* SpotifyAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpotifyAuthManager.swift"; path = "CarLyrics/Services/SpotifyAuthManager.swift"; sourceTree = SOURCE_ROOT; };
 		D8757B7CC7CBDB27A1DBDFFE /* SpotifyPlayerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SpotifyPlayerClient.swift"; path = "CarLyrics/Services/SpotifyPlayerClient.swift"; sourceTree = SOURCE_ROOT; };
 		3D992BC1E1E2F4C5646E01D7 /* WiFiMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WiFiMonitor.swift"; path = "CarLyrics/Services/WiFiMonitor.swift"; sourceTree = SOURCE_ROOT; };
@@ -167,6 +169,7 @@
 				944F62737170ECCAA3C33E50 /* LocalLyricsStore.swift */,
 				41B1D2AED7B893D5D370652E /* LyricsResolver.swift */,
 				6C74B84E14F3BC9A4263BF6E /* SilentAudioKeeper.swift */,
+				D1E2F3A4B5C60718293A4B5C /* BackgroundLocationKeeper.swift */,
 				3FCCE85379E00EEBE0449A59 /* LiveActivityCoordinator.swift */,
 				A9CB5B72B61DA91C92770952 /* CarLyricsIntents.swift */,
 				3D992BC1E1E2F4C5646E01D7 /* WiFiMonitor.swift */,
@@ -334,6 +337,7 @@
 				28E7813A88C64977B344DCF0 /* LocalLyricsStore.swift in Sources */,
 				8D73423B966F79F81084B2D6 /* LyricsResolver.swift in Sources */,
 				B495C558D23DC65D616BFCC2 /* SilentAudioKeeper.swift in Sources */,
+				C1A2B3D4E5F60718293A4B5C /* BackgroundLocationKeeper.swift in Sources */,
 				340E9D672DBA45C1A10C00C9 /* LiveActivityCoordinator.swift in Sources */,
 				353C7E668A8E020BE2B38BD7 /* CarLyricsIntents.swift in Sources */,
 				B9B80E9D42714DEC69F067ED /* WiFiMonitor.swift in Sources */,
@@ -418,7 +422,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 78TCSWC967;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CarLyrics/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -438,7 +442,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 78TCSWC967;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CarLyrics/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -456,7 +460,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 78TCSWC967;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CarLyricsWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -475,7 +479,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 78TCSWC967;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CarLyricsWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;

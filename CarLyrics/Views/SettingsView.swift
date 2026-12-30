@@ -97,21 +97,23 @@ struct SettingsView: View {
 
                     Toggle("Auto-Start Drive Mode on Open", isOn: $syncEngine.autoStartOnLaunch)
 
+                    BackgroundLocationStatusRow(locationKeeper: syncEngine.locationKeeper)
+
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("Global CarPlay Audio Offset")
+                            Text("CarPlay Lead-In Offset")
                                 .font(.subheadline)
                             Spacer()
                             Text(String(format: "%+.2fs", Double(syncEngine.globalCarPlayOffsetMs) / 1000.0))
                                 .font(.subheadline.monospacedDigit().weight(.bold))
-                                .foregroundStyle(syncEngine.globalCarPlayOffsetMs == 0 ? Color.secondary : Color.green)
+                                .foregroundStyle(.green)
                         }
-                        HStack(spacing: 8) {
+                        HStack(spacing: 6) {
+                            Button("-0.5s") { syncEngine.adjustGlobalCarPlayOffset(by: -500) }
                             Button("-0.2s") { syncEngine.adjustGlobalCarPlayOffset(by: -200) }
-                            Button("-0.1s") { syncEngine.adjustGlobalCarPlayOffset(by: -100) }
-                            Button("0s") { syncEngine.globalCarPlayOffsetMs = 0 }
-                            Button("+0.1s") { syncEngine.adjustGlobalCarPlayOffset(by: 100) }
+                            Button("+1.0s") { syncEngine.globalCarPlayOffsetMs = PlaybackSyncEngine.defaultGlobalLeadInMs }
                             Button("+0.2s") { syncEngine.adjustGlobalCarPlayOffset(by: 200) }
+                            Button("+0.5s") { syncEngine.adjustGlobalCarPlayOffset(by: 500) }
                         }
                         .buttonStyle(.bordered)
                         .font(.caption.monospacedDigit().weight(.semibold))
@@ -120,7 +122,7 @@ struct SettingsView: View {
                 } header: {
                     Text("2. Sync & Background Tuning")
                 } footer: {
-                    Text("If ALL songs feel slightly early on your car stereo (Wireless CarPlay audio buffer), tap -0.2s; if ALL songs feel late, tap +0.2s. Per-song tweaks stay separate on the main screen.")
+                    Text("Defaults to +1.00s early so lyrics appear right before the singer starts each line on CarPlay. Tap +0.2s / +0.5s if lines still feel late, or -0.2s / -0.5s if they appear too early. Per-song offsets stay separate on the main screen.")
                 }
 
                 Section("3. CarPlay & Hands-Free Setup (iOS 26+)") {
@@ -230,6 +232,26 @@ struct SettingsView: View {
                 } footer: {
                     Text("Pre-Cache downloads lyrics for up to 150 Recent & Saved Spotify songs over Wi-Fi so driving uses zero lyrics data. Instrumental/no-lyrics tracks are remembered for 30 days to avoid repeat lookups.")
                 }
+
+                Section("5. Build & 7-Day Signing Stamp") {
+                    let info = ProvisioningStamp.current
+                    HStack {
+                        Text("Last Updated")
+                        Spacer()
+                        Text(info.formattedBuiltDate)
+                            .foregroundStyle(.secondary)
+                            .font(.subheadline.monospacedDigit())
+                    }
+                    if let expiryText = info.formattedExpirationDate {
+                        HStack {
+                            Text("Profile Expires")
+                            Spacer()
+                            Text(expiryText)
+                                .foregroundStyle(info.isExpiringSoon ? Color.orange : Color.green)
+                                .font(.subheadline.monospacedDigit().weight(.semibold))
+                        }
+                    }
+                }
             }
             .onChange(of: syncEngine.isPrecaching) { _, isRunning in
                 if !isRunning {
@@ -250,4 +272,101 @@ struct SettingsView: View {
             }
         }
     }
+}
+
+private struct BackgroundLocationStatusRow: View {
+    @ObservedObject var locationKeeper: BackgroundLocationKeeper
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label("Background Keep-Alive (Google Maps)", systemImage: "location.fill")
+                    .font(.subheadline)
+                Spacer()
+                Image(systemName: locationKeeper.isAuthorizedForBackground ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .foregroundStyle(locationKeeper.isAuthorizedForBackground ? Color.green : Color.orange)
+            }
+            Text(locationKeeper.authorizationSummary)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if !locationKeeper.isAuthorizedForBackground {
+                Button("Enable Background Keep-Alive") {
+                    locationKeeper.requestPermissionIfNeeded()
+                }
+                .font(.caption.weight(.semibold))
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Reads the app binary build timestamp and the embedded 7-day Personal Team provisioning expiration date.
+struct ProvisioningStamp {
+    let builtDate: Date
+    let expirationDate: Date?
+
+    var isExpiringSoon: Bool {
+        guard let expirationDate else { return false }
+        return expirationDate.timeIntervalSinceNow < 36 * 3600
+    }
+
+    var formattedBuiltDate: String {
+        Self.formatter.string(from: builtDate)
+    }
+
+    var formattedExpirationDate: String? {
+        guard let expirationDate else { return nil }
+        let remainingHours = max(0, Int(expirationDate.timeIntervalSinceNow / 3600))
+        let days = remainingHours / 24
+        let hours = remainingHours % 24
+        return "\(Self.formatter.string(from: expirationDate)) (\(days)d \(hours)h left)"
+    }
+
+    var compactFooterText: String {
+        if let expirationDate {
+            let remainingDays = max(0, Int((expirationDate.timeIntervalSinceNow / 86_400).rounded(.down)))
+            return "Updated \(Self.shortFormatter.string(from: builtDate)) • \(remainingDays)d left on 7-day sign"
+        }
+        return "Updated \(Self.shortFormatter.string(from: builtDate))"
+    }
+
+    static let current: ProvisioningStamp = {
+        let execDate: Date = {
+            if let url = Bundle.main.executableURL,
+               let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+               let mod = attrs[.modificationDate] as? Date {
+                return mod
+            }
+            return Date()
+        }()
+
+        guard let provURL = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let rawData = try? Data(contentsOf: provURL),
+              let startRange = rawData.range(of: Data("<plist".utf8)),
+              let endRange = rawData.range(of: Data("</plist>".utf8), in: startRange.lowerBound..<rawData.endIndex) else {
+            return ProvisioningStamp(builtDate: execDate, expirationDate: nil)
+        }
+
+        let plistData = rawData.subdata(in: startRange.lowerBound..<endRange.upperBound)
+        if let dict = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any] {
+            let exp = dict["ExpirationDate"] as? Date
+            return ProvisioningStamp(builtDate: execDate, expirationDate: exp)
+        }
+        return ProvisioningStamp(builtDate: execDate, expirationDate: nil)
+    }()
+
+    private static let formatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .short
+        return f
+    }()
+
+    private static let shortFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "MMM d, h:mm a"
+        return f
+    }()
 }

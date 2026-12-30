@@ -6,94 +6,55 @@ import AVFoundation
 import UIKit
 #endif
 
-/// Keeps CarLyrics alive in the background across long CarPlay drives while Spotify plays:
-/// - Synthesizes a 44.1 kHz PCM WAV with microscopic -90 dB dither (±1 LSB, totally inaudible)
-///   so iOS `mediaserverd` never suspends the audio render thread as idle silence.
-/// - Uses `.playback` + `[.mixWithOthers]` so it NEVER pauses, steals focus from, or ducks Spotify.
-/// - Automatically recovers on CarPlay audio route switches, phone calls, Siri, media service resets,
-///   and app background transitions.
+/// Layer-1 audio keep-alive using `AVAudioEngine` + `AVAudioSourceNode` (strictly off the main thread):
+/// - Generates mathematically non-zero -96 dBFS float32 samples directly in CoreAudio's render callback
+///   so `mediaserverd` never suspends the graph as pure digital silence, while remaining 100% inaudible.
+/// - Uses `.playback` + `[.mixWithOthers]` so it never pauses or ducks Spotify or Google Maps voice prompts.
+/// - Auto-recovers on `AVAudioEngineConfigurationChange`, route switches, phone calls, and Siri.
 @MainActor
 public final class SilentAudioKeeper {
     #if os(iOS)
-    private var audioPlayer: AVAudioPlayer?
+    private let worker = BackgroundAudioEngineWorker()
     private var observers: [NSObjectProtocol] = []
     #endif
     public private(set) var isRunning: Bool = false
 
     public init() {}
 
-    public var isAudioActuallyPlaying: Bool {
-        #if os(iOS)
-        return isRunning && (audioPlayer?.isPlaying == true)
-        #else
-        return isRunning
-        #endif
-    }
-
     public func start() {
         isRunning = true
         #if os(iOS)
         registerObserversIfNeeded()
-        activateAndPlay()
+        worker.start(forceRebuild: false)
         #endif
     }
 
-    /// Watchdog called periodically while Drive Mode is active so route changes never kill background execution.
+    /// Periodic watchdog to ensure the audio graph stays running across CarPlay/Maps route changes.
     public func ensurePlaying() {
         guard isRunning else { return }
         #if os(iOS)
-        if audioPlayer?.isPlaying != true {
-            activateAndPlay()
-        }
+        worker.ensureRunning()
         #endif
     }
 
     public func stop() {
         isRunning = false
         #if os(iOS)
-        audioPlayer?.stop()
-        audioPlayer = nil
         for observer in observers {
             NotificationCenter.default.removeObserver(observer)
         }
         observers.removeAll()
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        worker.stop()
         #endif
     }
 
     #if os(iOS)
-    private func activateAndPlay() {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(
-                .playback,
-                mode: .default,
-                options: [.mixWithOthers]
-            )
-            try session.setActive(true)
-
-            if audioPlayer == nil {
-                let wavData = Self.makeSilentWAVData(durationSeconds: 3, sampleRate: 44_100)
-                let player = try AVAudioPlayer(data: wavData)
-                player.numberOfLoops = -1
-                player.volume = 0.05
-                player.prepareToPlay()
-                self.audioPlayer = player
-            }
-            if audioPlayer?.isPlaying != true {
-                audioPlayer?.play()
-            }
-        } catch {
-            print("[SilentAudioKeeper] Failed to activate background audio keeper: \(error)")
-        }
-    }
-
     private func registerObserversIfNeeded() {
         guard observers.isEmpty else { return }
         let center = NotificationCenter.default
         let session = AVAudioSession.sharedInstance()
 
-        // 1. Recover after phone calls, Siri, or navigation prompts
+        // 1. Recover after phone calls, Siri, or Google Maps voice prompts
         let interruptionObs = center.addObserver(
             forName: AVAudioSession.interruptionNotification,
             object: session,
@@ -111,7 +72,7 @@ public final class SilentAudioKeeper {
             }
         }
 
-        // 2. Recover whenever audio route switches (iPhone speaker <-> CarPlay <-> Bluetooth!)
+        // 2. Recover whenever audio route switches (iPhone <-> CarPlay <-> Bluetooth)
         let routeChangeObs = center.addObserver(
             forName: AVAudioSession.routeChangeNotification,
             object: session,
@@ -119,13 +80,25 @@ public final class SilentAudioKeeper {
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.isRunning else { return }
-                // Wait briefly for the new CarPlay route to settle, then resume silent keep-alive
                 try? await Task.sleep(nanoseconds: 250_000_000)
-                self.ensurePlaying()
+                self.worker.start(forceRebuild: true)
             }
         }
 
-        // 3. Rebuild player if iOS resets mediaserverd
+        // 3. Rebuild engine when CoreAudio hardware graph changes (e.g. Maps speech prompt ends)
+        let configChangeObs = center.addObserver(
+            forName: .AVAudioEngineConfigurationChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.isRunning else { return }
+                try? await Task.sleep(nanoseconds: 150_000_000)
+                self.worker.start(forceRebuild: true)
+            }
+        }
+
+        // 4. Rebuild engine if iOS resets mediaserverd
         let resetObs = center.addObserver(
             forName: AVAudioSession.mediaServicesWereResetNotification,
             object: session,
@@ -133,12 +106,11 @@ public final class SilentAudioKeeper {
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self, self.isRunning else { return }
-                self.audioPlayer = nil
-                self.activateAndPlay()
+                self.worker.start(forceRebuild: true)
             }
         }
 
-        // 4. Verify audio is actively running right as user locks phone or switches to Maps/Spotify
+        // 5. Verify running as app leaves foreground (e.g. switching to Google Maps)
         let bgObs = center.addObserver(
             forName: UIApplication.didEnterBackgroundNotification,
             object: nil,
@@ -149,13 +121,12 @@ public final class SilentAudioKeeper {
             }
         }
 
-        observers = [interruptionObs, routeChangeObs, resetObs, bgObs]
+        observers = [interruptionObs, routeChangeObs, configChangeObs, resetObs, bgObs]
     }
     #endif
 
-    /// Synthesizes a valid 16-bit mono PCM WAV buffer with inaudible -90 dB (±1 LSB) dither
-    /// so iOS does not auto-suspend the audio session as pure digital zero.
-    public static func makeSilentWAVData(durationSeconds: Int, sampleRate: UInt32) -> Data {
+    /// Kept for unit-test compatibility: synthesizes a valid 16-bit mono PCM WAV buffer.
+    nonisolated public static func makeSilentWAVData(durationSeconds: Int, sampleRate: UInt32) -> Data {
         let numSamples = UInt32(max(1, durationSeconds)) * sampleRate
         let bytesPerSample: UInt16 = 2
         let numChannels: UInt16 = 1
@@ -169,30 +140,113 @@ public final class SilentAudioKeeper {
         data.append(littleEndianBytes(chunkSize))
         data.append(contentsOf: "WAVE".utf8)
         data.append(contentsOf: "fmt ".utf8)
-        data.append(littleEndianBytes(UInt32(16)))       // Subchunk1Size (PCM)
-        data.append(littleEndianBytes(UInt16(1)))        // AudioFormat = 1 (PCM)
+        data.append(littleEndianBytes(UInt32(16)))
+        data.append(littleEndianBytes(UInt16(1)))
         data.append(littleEndianBytes(numChannels))
         data.append(littleEndianBytes(sampleRate))
         data.append(littleEndianBytes(byteRate))
         data.append(littleEndianBytes(blockAlign))
-        data.append(littleEndianBytes(UInt16(16)))       // BitsPerSample
+        data.append(littleEndianBytes(UInt16(16)))
         data.append(contentsOf: "data".utf8)
         data.append(littleEndianBytes(dataByteCount))
-
-        // Fill with sub-audible ±1 LSB (1 / 32767 = -90.3 dBFS) sparse ticks
-        var pcm = Data(count: Int(dataByteCount))
-        pcm.withUnsafeMutableBytes { rawBuf in
-            let samples = rawBuf.bindMemory(to: Int16.self)
-            for i in stride(from: 0, to: samples.count, by: 64) {
-                samples[i] = ((i / 64) % 2 == 0) ? Int16(1).littleEndian : Int16(-1).littleEndian
-            }
-        }
-        data.append(pcm)
+        data.append(Data(count: Int(dataByteCount)))
         return data
     }
 
-    private static func littleEndianBytes<T: FixedWidthInteger>(_ value: T) -> Data {
+    nonisolated private static func littleEndianBytes<T: FixedWidthInteger>(_ value: T) -> Data {
         var le = value.littleEndian
         return withUnsafeBytes(of: &le) { Data($0) }
     }
 }
+
+#if os(iOS)
+/// Runs `AVAudioSession` & `AVAudioEngine` strictly on a dedicated serial background queue
+/// so the main thread is never blocked (`AVAudioSession Hang Risk` free).
+private final class BackgroundAudioEngineWorker: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "com.local.carlyrics.audioengine", qos: .userInitiated)
+    private var engine: AVAudioEngine?
+    private var sourceNode: AVAudioSourceNode?
+    private var shouldRun: Bool = false
+
+    func start(forceRebuild: Bool) {
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.shouldRun = true
+            if forceRebuild {
+                self.teardownEngineOnQueue()
+            }
+            self.startEngineOnQueue()
+        }
+    }
+
+    func ensureRunning() {
+        queue.async { [weak self] in
+            guard let self, self.shouldRun else { return }
+            if self.engine?.isRunning != true {
+                self.startEngineOnQueue()
+            }
+        }
+    }
+
+    func stop() {
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.shouldRun = false
+            self.teardownEngineOnQueue()
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        }
+    }
+
+    private func teardownEngineOnQueue() {
+        engine?.stop()
+        if let node = sourceNode {
+            engine?.detach(node)
+        }
+        sourceNode = nil
+        engine = nil
+    }
+
+    private func startEngineOnQueue() {
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+
+            if engine == nil {
+                let newEngine = AVAudioEngine()
+                let outputFormat = newEngine.outputNode.inputFormat(forBus: 0)
+                let sampleRate = outputFormat.sampleRate > 0 ? outputFormat.sampleRate : 44_100
+                let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+
+                // Sub-audible -96 dBFS alternating float32 sample (completely inaudible, non-zero)
+                var phase: Int = 0
+                let node = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
+                    let ablPointer = UnsafeMutableAudioBufferListPointer(audioBufferList)
+                    for buffer in ablPointer {
+                        guard let ptr = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
+                        for i in 0..<Int(frameCount) {
+                            phase &+= 1
+                            ptr[i] = (phase & 1 == 0) ? 1.5e-5 : -1.5e-5
+                        }
+                    }
+                    return noErr
+                }
+
+                newEngine.attach(node)
+                newEngine.connect(node, to: newEngine.mainMixerNode, format: format)
+                newEngine.mainMixerNode.outputVolume = 1.0
+                newEngine.prepare()
+
+                self.engine = newEngine
+                self.sourceNode = node
+            }
+
+            if engine?.isRunning != true {
+                try engine?.start()
+            }
+        } catch {
+            print("[SilentAudioKeeper] AVAudioEngine start error: \(error)")
+        }
+    }
+}
+#endif

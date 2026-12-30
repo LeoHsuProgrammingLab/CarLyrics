@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct CarLyricsApp: App {
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var authManager: SpotifyAuthManager
     @StateObject private var liveActivityCoordinator: LiveActivityCoordinator
     @StateObject private var syncEngine: PlaybackSyncEngine
@@ -25,8 +26,15 @@ struct CarLyricsApp: App {
                 .environmentObject(liveActivityCoordinator)
                 .environmentObject(syncEngine)
                 .preferredColorScheme(.dark)
+                .onChange(of: scenePhase) { _, newPhase in
+                    if newPhase == .active {
+                        syncEngine.handleAppLaunchIfNeeded()
+                    }
+                }
                 .onAppear {
-                    syncEngine.handleAppLaunchIfNeeded()
+                    if scenePhase == .active {
+                        syncEngine.handleAppLaunchIfNeeded()
+                    }
                 }
                 .onOpenURL { url in
                     handleIncomingURL(url)

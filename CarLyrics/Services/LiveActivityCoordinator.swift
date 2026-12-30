@@ -45,11 +45,15 @@ public final class LiveActivityCoordinator: ObservableObject {
             currentActivity = Activity<CarLyricsAttributes>.activities.first(where: { $0.activityState == .active })
         }
 
-        // Clean up any extra duplicate activities
-        let activeID = currentActivity?.id
-        Task {
-            for existing in Activity<CarLyricsAttributes>.activities where existing.id != activeID {
-                await existing.end(nil, dismissalPolicy: .immediate)
+        // Snapshot ONLY pre-existing stale activities BEFORE requesting a new one,
+        // so the cleanup Task can never kill the newly created Live Activity!
+        let preExistingActiveID = currentActivity?.id
+        let staleActivities = Activity<CarLyricsAttributes>.activities.filter { $0.id != preExistingActiveID }
+        if !staleActivities.isEmpty {
+            Task {
+                for stale in staleActivities {
+                    await stale.end(nil, dismissalPolicy: .immediate)
+                }
             }
         }
 
@@ -176,17 +180,14 @@ public final class LiveActivityCoordinator: ObservableObject {
         saveSnapshotIfChanged(.placeholder, forceWidgetReload: true)
 
         #if canImport(ActivityKit) && os(iOS)
-        let active = currentActivity
+        let activitiesToEnd = Activity<CarLyricsAttributes>.activities
         currentActivity = nil
         lastSentState = nil
         isActivityRunning = false
 
         Task {
-            if let active {
-                await active.end(nil, dismissalPolicy: .immediate)
-            }
-            for orphan in Activity<CarLyricsAttributes>.activities {
-                await orphan.end(nil, dismissalPolicy: .immediate)
+            for activity in activitiesToEnd {
+                await activity.end(nil, dismissalPolicy: .immediate)
             }
         }
         #else

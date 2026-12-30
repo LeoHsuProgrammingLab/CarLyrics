@@ -17,6 +17,29 @@ public enum SpotifyLibraryError: LocalizedError, Sendable {
     }
 }
 
+public enum SpotifyPlaybackError: LocalizedError, Sendable {
+    case missingToken
+    case rateLimited(Int)
+    case httpError(Int, String)
+    case decodeFailed
+
+    public var errorDescription: String? {
+        switch self {
+        case .missingToken:
+            return "Spotify token expired — reconnect in Settings"
+        case .rateLimited(let sec):
+            return "Spotify rate-limited — retrying in \(sec)s"
+        case .httpError(let code, let detail):
+            if code == 403 {
+                return "Spotify HTTP 403 (add your email in Spotify Dashboard → User Management)"
+            }
+            return detail.isEmpty ? "Spotify HTTP \(code)" : "Spotify HTTP \(code): \(detail)"
+        case .decodeFailed:
+            return "Spotify returned non-track item (e.g. podcast/ad)"
+        }
+    }
+}
+
 public struct SpotifyPlaybackState: Sendable {
     public let track: TrackInfo
     public let progressMs: Int
@@ -26,47 +49,61 @@ public struct SpotifyPlaybackState: Sendable {
 }
 
 public final class SpotifyPlayerClient {
+    private enum PrefKeys {
+        static let rateLimitUntilEpoch = "carlyrics.spotify_rate_limit_until_epoch.v1"
+    }
+
     private let authManager: SpotifyAuthManager
-    private var rateLimitUntilUptime: TimeInterval = 0
+    private var rateLimitUntilEpoch: TimeInterval {
+        get { UserDefaults.standard.double(forKey: PrefKeys.rateLimitUntilEpoch) }
+        set { UserDefaults.standard.set(newValue, forKey: PrefKeys.rateLimitUntilEpoch) }
+    }
 
     public init(authManager: SpotifyAuthManager) {
         self.authManager = authManager
     }
 
     public func fetchCurrentlyPlaying() async throws -> SpotifyPlaybackState? {
-        let nowUptime = ProcessInfo.processInfo.systemUptime
-        if nowUptime < rateLimitUntilUptime {
-            return nil
+        let nowEpoch = Date().timeIntervalSince1970
+        if nowEpoch < rateLimitUntilEpoch {
+            let remaining = max(1, Int((rateLimitUntilEpoch - nowEpoch).rounded(.up)))
+            throw SpotifyPlaybackError.rateLimited(remaining)
         }
 
         guard let token = await authManager.validAccessToken() else {
-            return nil
+            throw SpotifyPlaybackError.missingToken
         }
 
-        if let result = try await performRequest(token: token, allowRetryOn401: true) {
-            return result
-        }
-        return nil
+        return try await performRequest(
+            endpoint: "https://api.spotify.com/v1/me/player/currently-playing",
+            token: token,
+            allowRetryOn401: true
+        )
     }
 
-    private func performRequest(token: String, allowRetryOn401: Bool) async throws -> SpotifyPlaybackState? {
-        var request = URLRequest(
-            url: URL(string: "https://api.spotify.com/v1/me/player/currently-playing?market=from_token")!
-        )
+    private func performRequest(
+        endpoint: String,
+        token: String,
+        allowRetryOn401: Bool
+    ) async throws -> SpotifyPlaybackState? {
+        var request = URLRequest(url: URL(string: endpoint)!)
         request.httpMethod = "GET"
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        request.timeoutInterval = 5
+        request.timeoutInterval = 6
 
         let requestStarted = ProcessInfo.processInfo.systemUptime
         let (data, response) = try await URLSession.shared.data(for: request)
         let responseUptime = ProcessInfo.processInfo.systemUptime
         let rttMs = max(0, Int(((responseUptime - requestStarted) * 1000.0).rounded()))
-        // Midpoint approximates when Spotify's server sampled progress_ms
         let midpointUptime = requestStarted + (responseUptime - requestStarted) * 0.5
 
         guard let http = response as? HTTPURLResponse else {
             return nil
+        }
+
+        if http.statusCode != 200 {
+            print("[CarLyrics] \(endpoint) -> HTTP \(http.statusCode)")
         }
 
         switch http.statusCode {
@@ -74,22 +111,42 @@ public final class SpotifyPlayerClient {
             return nil
         case 401 where allowRetryOn401:
             guard let refreshed = await authManager.validAccessToken(forceRefresh: true) else {
-                return nil
+                throw SpotifyPlaybackError.httpError(401, "Reconnect Spotify in Settings")
             }
-            return try await performRequest(token: refreshed, allowRetryOn401: false)
+            return try await performRequest(endpoint: endpoint, token: refreshed, allowRetryOn401: false)
         case 429:
-            let retryAfter = Double(http.value(forHTTPHeaderField: "Retry-After") ?? "4") ?? 4
-            rateLimitUntilUptime = ProcessInfo.processInfo.systemUptime + max(2, retryAfter)
-            return nil
+            let retryAfter = Int(Double(http.value(forHTTPHeaderField: "Retry-After") ?? "30") ?? 30)
+            let waitSec = max(10, retryAfter)
+            rateLimitUntilEpoch = Date().timeIntervalSince1970 + Double(waitSec)
+            throw SpotifyPlaybackError.rateLimited(waitSec)
         case 200:
-            return Self.parseCurrentlyPlayingJSON(
+            guard let parsed = Self.parseCurrentlyPlayingJSON(
                 data: data,
                 sampleUptime: midpointUptime,
                 rttMs: rttMs
-            )
+            ) else {
+                print("[CarLyrics] Decode failed for \(endpoint): \(String(data: data.prefix(200), encoding: .utf8) ?? "")")
+                throw SpotifyPlaybackError.decodeFailed
+            }
+            return parsed
         default:
-            return nil
+            let snippet = Self.extractSpotifyErrorMessage(from: data)
+            print("[CarLyrics] Error body: \(snippet)")
+            throw SpotifyPlaybackError.httpError(http.statusCode, snippet)
         }
+    }
+
+    private static func extractSpotifyErrorMessage(from data: Data) -> String {
+        struct ErrWrapper: Decodable {
+            struct Inner: Decodable { let message: String? }
+            let error: Inner?
+        }
+        if let decoded = try? JSONDecoder().decode(ErrWrapper.self, from: data),
+           let msg = decoded.error?.message {
+            return msg
+        }
+        return String(data: data.prefix(80), encoding: .utf8)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
     private struct CurrentlyPlayingDTO: Decodable {
@@ -100,19 +157,19 @@ public final class SpotifyPlayerClient {
             let url: String
         }
         struct AlbumDTO: Decodable {
-            let name: String
+            let name: String?
             let images: [ImageDTO]?
         }
         struct ItemDTO: Decodable {
             let id: String?
             let name: String
-            let duration_ms: Int
-            let artists: [ArtistDTO]
-            let album: AlbumDTO
+            let duration_ms: Int?
+            let artists: [ArtistDTO]?
+            let album: AlbumDTO?
         }
 
         let progress_ms: Int?
-        let is_playing: Bool
+        let is_playing: Bool?
         let item: ItemDTO?
     }
 
@@ -126,20 +183,20 @@ public final class SpotifyPlayerClient {
             return nil
         }
 
-        let artistString = item.artists.map(\.name).joined(separator: ", ")
+        let artistString = (item.artists ?? []).map(\.name).joined(separator: ", ")
         let track = TrackInfo(
             id: item.id ?? TrackInfo.normalizedKey(title: item.name, artist: artistString),
             title: item.name,
             artist: artistString.isEmpty ? "Unknown Artist" : artistString,
-            album: item.album.name,
-            durationMs: item.duration_ms,
-            artworkURL: item.album.images?.first?.url
+            album: item.album?.name ?? "",
+            durationMs: max(1_000, item.duration_ms ?? 210_000),
+            artworkURL: item.album?.images?.first?.url
         )
 
         return SpotifyPlaybackState(
             track: track,
             progressMs: max(0, dto.progress_ms ?? 0),
-            isPlaying: dto.is_playing,
+            isPlaying: dto.is_playing ?? false,
             monotonicSampleUptime: sampleUptime,
             rttMs: rttMs
         )
@@ -166,7 +223,7 @@ public final class SpotifyPlayerClient {
 
         func appendTracks(_ items: [CurrentlyPlayingDTO.ItemDTO]) {
             for item in items {
-                let artistString = item.artists.map(\.name).joined(separator: ", ")
+                let artistString = (item.artists ?? []).map(\.name).joined(separator: ", ")
                 let id = item.id ?? TrackInfo.normalizedKey(title: item.name, artist: artistString)
                 guard seenIDs.insert(id).inserted else { continue }
                 collected.append(
@@ -174,9 +231,9 @@ public final class SpotifyPlayerClient {
                         id: id,
                         title: item.name,
                         artist: artistString.isEmpty ? "Unknown Artist" : artistString,
-                        album: item.album.name,
-                        durationMs: item.duration_ms,
-                        artworkURL: item.album.images?.first?.url
+                        album: item.album?.name ?? "",
+                        durationMs: max(1_000, item.duration_ms ?? 210_000),
+                        artworkURL: item.album?.images?.first?.url
                     )
                 )
             }

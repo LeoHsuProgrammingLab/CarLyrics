@@ -23,6 +23,11 @@ struct ContentView: View {
                     }
 
                     carPlayQuickTipsCard
+
+                    Text(ProvisioningStamp.current.compactFooterText)
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -85,6 +90,15 @@ struct ContentView: View {
                 }
                 .font(.caption.weight(.bold))
                 .buttonStyle(.borderedProminent)
+                .tint(.green)
+            } else if syncEngine.isDriveModeActive && !syncEngine.isDemoMode {
+                Button {
+                    syncEngine.manualSyncNow()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.caption.weight(.bold))
+                }
+                .buttonStyle(.bordered)
                 .tint(.green)
             }
         }

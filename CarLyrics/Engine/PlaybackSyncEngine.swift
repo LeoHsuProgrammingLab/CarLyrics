@@ -3,15 +3,20 @@ import Foundation
 @MainActor
 public final class PlaybackSyncEngine: ObservableObject {
     private enum PrefKeys {
-        static let globalCarPlayOffsetMs = "carlyrics.global_carplay_offset_ms.v1"
+        static let globalCarPlayOffsetMs = "carlyrics.global_carplay_offset_ms.v2"
+        static let legacyGlobalCarPlayOffsetMs = "carlyrics.global_carplay_offset_ms.v1"
         static let autoStartOnLaunch = "carlyrics.auto_start_on_launch.v1"
         static let displayStyle = "carlyrics.display_style.v1"
     }
+
+    /// Default +1.00s lead-in compensates for Spotify API lag + CarPlay Live Activity frame render + reading anticipation.
+    public static let defaultGlobalLeadInMs: Int = 1_000
 
     // Dependencies
     public let authManager: SpotifyAuthManager
     public let liveActivityCoordinator: LiveActivityCoordinator
     public let lyricsStore: LocalLyricsStore
+    public let locationKeeper: BackgroundLocationKeeper
     private let playerClient: SpotifyPlayerClient
     private let lyricsResolver: LyricsResolver
     private let silentAudioKeeper: SilentAudioKeeper
@@ -65,6 +70,9 @@ public final class PlaybackSyncEngine: ObservableObject {
     private var anchorProgressMs: Int = 0
     private var anchorMonotonicUptime: TimeInterval = 0
     private var hasLockedAnchorForCurrentTrack: Bool = false
+    private var consecutiveIdlePolls: Int = 0
+    private var idleSinceUptime: TimeInterval?
+    private var lastWasRateLimited: Bool = false
     private var pollTask: Task<Void, Never>?
     private var tickTask: Task<Void, Never>?
     private var lyricsTask: Task<Void, Never>?
@@ -81,9 +89,15 @@ public final class PlaybackSyncEngine: ObservableObject {
         self.playerClient = SpotifyPlayerClient(authManager: authManager)
         self.lyricsResolver = LyricsResolver(store: lyricsStore)
         self.silentAudioKeeper = SilentAudioKeeper()
+        self.locationKeeper = BackgroundLocationKeeper()
 
-        let storedGlobalOffset = UserDefaults.standard.object(forKey: PrefKeys.globalCarPlayOffsetMs) as? Int
-        self.globalCarPlayOffsetMs = storedGlobalOffset ?? 0
+        if let storedV2 = UserDefaults.standard.object(forKey: PrefKeys.globalCarPlayOffsetMs) as? Int {
+            self.globalCarPlayOffsetMs = storedV2
+        } else if let legacyV1 = UserDefaults.standard.object(forKey: PrefKeys.legacyGlobalCarPlayOffsetMs) as? Int, legacyV1 != 0 {
+            self.globalCarPlayOffsetMs = legacyV1
+        } else {
+            self.globalCarPlayOffsetMs = Self.defaultGlobalLeadInMs
+        }
 
         let storedAutoStart = UserDefaults.standard.object(forKey: PrefKeys.autoStartOnLaunch) as? Bool
         self.autoStartOnLaunch = storedAutoStart ?? true
@@ -96,9 +110,20 @@ public final class PlaybackSyncEngine: ObservableObject {
         }
     }
 
-    /// Called when the main view appears; starts Drive Mode automatically if configured & logged in.
+    /// Called when the app becomes foreground-active; starts Drive Mode automatically if configured & logged in,
+    /// or restores the Live Activity if Drive Mode is running without an active Live Activity.
     public func handleAppLaunchIfNeeded() {
-        if autoStartOnLaunch && authManager.isAuthenticated && !isDriveModeActive {
+        if isDriveModeActive && !liveActivityCoordinator.isActivityRunning {
+            let snapshot = CarLyricsSnapshot(
+                trackTitle: currentTrack?.title ?? "Waiting for Spotify…",
+                artistName: currentTrack?.artist ?? "Play any song on Spotify",
+                currentLine: topLineText,
+                nextLine: bottomLineText,
+                sourceBadge: currentLyrics?.source.shortBadge ?? "Sync",
+                isSessionActive: true
+            )
+            liveActivityCoordinator.startSession(initialState: snapshot)
+        } else if autoStartOnLaunch && authManager.isAuthenticated && !isDriveModeActive {
             startDriveMode()
         }
     }
@@ -119,7 +144,11 @@ public final class PlaybackSyncEngine: ObservableObject {
             return
         }
         isDriveModeActive = true
+        consecutiveIdlePolls = 0
+        idleSinceUptime = nil
+        lastWasRateLimited = false
         silentAudioKeeper.start()
+        locationKeeper.start()
 
         let initialSnapshot = CarLyricsSnapshot(
             trackTitle: currentTrack?.title ?? "Waiting for Spotify…",
@@ -145,6 +174,7 @@ public final class PlaybackSyncEngine: ObservableObject {
         lyricsTask?.cancel()
         lyricsTask = nil
         silentAudioKeeper.stop()
+        locationKeeper.stop()
         liveActivityCoordinator.stopSession()
         statusText = "Stopped"
     }
@@ -216,7 +246,7 @@ public final class PlaybackSyncEngine: ObservableObject {
     // MARK: - Timing Offset & Provider Controls
 
     public func adjustGlobalCarPlayOffset(by deltaMs: Int) {
-        globalCarPlayOffsetMs = max(-3_000, min(3_000, globalCarPlayOffsetMs + deltaMs))
+        globalCarPlayOffsetMs = max(-5_000, min(5_000, globalCarPlayOffsetMs + deltaMs))
     }
 
     public func adjustOffset(by deltaMs: Int) {
@@ -244,6 +274,14 @@ public final class PlaybackSyncEngine: ObservableObject {
     public func forceRefetchLyrics(from source: LyricSource?) {
         guard let track = currentTrack, !isDemoMode else { return }
         loadLyrics(for: track, forcedSource: source)
+    }
+
+    /// Triggers an immediate single Spotify poll (e.g. right after manually skipping a track).
+    public func manualSyncNow() {
+        guard isDriveModeActive, !isDemoMode else { return }
+        consecutiveIdlePolls = 0
+        idleSinceUptime = nil
+        startClockAndPolling()
     }
 
     // MARK: - One-Tap Wi-Fi Library Pre-Cache
@@ -390,7 +428,7 @@ public final class PlaybackSyncEngine: ObservableObject {
             while !Task.isCancelled {
                 guard let self else { return }
                 self.onClockTick()
-                try? await Task.sleep(nanoseconds: 100_000_000) // 10 Hz monotonic tick
+                try? await Task.sleep(nanoseconds: 200_000_000) // 5 Hz low-CPU monotonic tick
             }
         }
 
@@ -404,24 +442,47 @@ public final class PlaybackSyncEngine: ObservableObject {
                 self.silentAudioKeeper.ensurePlaying()
                 await self.pollSpotifyOnce()
 
-                // Smart adaptive interval:
-                // - 1.0s when idle/paused or in the final 6s of a song (fast track-change pickup)
-                // - 2.5s mid-song (reduces cellular jitter & battery drain while quartz clock runs smoothly)
+                // Overnight/parked quota protection: auto-stop after 15 min of continuous silence/pause
+                if let idleStart = self.idleSinceUptime,
+                   ProcessInfo.processInfo.systemUptime - idleStart >= 900 {
+                    self.stopDriveMode()
+                    self.statusText = "Auto-stopped after 15m idle (protects Spotify quota)"
+                    return
+                }
+
                 let sleepNs = self.nextPollIntervalNanoseconds()
                 try? await Task.sleep(nanoseconds: sleepNs)
             }
         }
     }
 
+    /// Quota-safe adaptive polling schedule (stays far below Spotify Personal Tier 429 limits):
+    /// - During 429 cooldown: wake every 30s purely to refresh local countdown (0 network calls).
+    /// - Mid-song playing: poll every 12s (local quartz clock handles smooth 10 Hz scrolling).
+    /// - End-of-track: fire 1 targeted poll ~0.9s after expected track end so next song loads fast.
+    /// - Idle / paused: exponential backoff 6s -> 12s -> 20s -> 30s.
     private func nextPollIntervalNanoseconds() -> UInt64 {
-        guard isPlaying, let track = currentTrack else {
-            return 1_500_000_000
+        if lastWasRateLimited {
+            return 30_000_000_000
         }
-        let remainingMs = track.durationMs - interpolatedProgressMs
-        if remainingMs <= 6_000 || !hasLockedAnchorForCurrentTrack {
-            return 1_000_000_000
+
+        if isPlaying, let track = currentTrack, hasLockedAnchorForCurrentTrack {
+            let remainingMs = track.durationMs - interpolatedProgressMs
+            if remainingMs <= 12_000 {
+                // Single targeted poll right after track ends (clamped 2.5s–12.9s)
+                let waitMs = max(2_500, min(12_900, remainingMs + 900))
+                return UInt64(waitMs) * 1_000_000
+            }
+            return 12_000_000_000
         }
-        return 2_500_000_000
+
+        // Idle / Paused backoff: 6s -> 12s -> 20s -> 30s
+        switch consecutiveIdlePolls {
+        case 0...1: return 6_000_000_000
+        case 2...3: return 12_000_000_000
+        case 4...5: return 20_000_000_000
+        default:    return 30_000_000_000
+        }
     }
 
     private func pollSpotifyOnce() async {
@@ -431,13 +492,28 @@ public final class PlaybackSyncEngine: ObservableObject {
         }
 
         do {
+            lastWasRateLimited = false
             guard let state = try await playerClient.fetchCurrentlyPlaying() else {
                 if isPlaying {
                     isPlaying = false
                     recalculateActiveLineAndBroadcast()
                 }
+                consecutiveIdlePolls += 1
+                if idleSinceUptime == nil {
+                    idleSinceUptime = ProcessInfo.processInfo.systemUptime
+                }
                 statusText = "No active Spotify playback detected"
                 return
+            }
+
+            if state.isPlaying {
+                consecutiveIdlePolls = 0
+                idleSinceUptime = nil
+            } else {
+                consecutiveIdlePolls += 1
+                if idleSinceUptime == nil {
+                    idleSinceUptime = ProcessInfo.processInfo.systemUptime
+                }
             }
 
             let trackChanged = state.track.id != currentTrack?.id
@@ -464,7 +540,7 @@ public final class PlaybackSyncEngine: ObservableObject {
             }
 
             statusText = state.isPlaying
-                ? "Synced (\(state.rttMs)ms RTT)"
+                ? "Synced (\(state.rttMs)ms RTT • 12s eco poll)"
                 : "Spotify Paused"
 
             if trackChanged {
@@ -477,6 +553,11 @@ public final class PlaybackSyncEngine: ObservableObject {
             } else {
                 recalculateActiveLineAndBroadcast()
             }
+        } catch let spotifyError as SpotifyPlaybackError {
+            if case .rateLimited = spotifyError {
+                lastWasRateLimited = true
+            }
+            statusText = spotifyError.localizedDescription
         } catch {
             // Keep smooth quartz clock running during temporary tunnel/cellular drop!
             statusText = "Offline hold (retrying Spotify…)"
